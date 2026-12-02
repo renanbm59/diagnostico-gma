@@ -200,32 +200,21 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <div class="field">
             <label for="v26">Imóveis vendidos em 2026 até agora</label>
             <input type="number" class="mono" id="v26" min="0" step="1" inputmode="numeric" value="0">
+            <p class="hint">Só os que estavam com o proprietário há menos de 5 anos.</p>
           </div>
           <div class="field">
-            <label for="constr">Imóveis construídos por ele e vendidos nos últimos 5 anos</label>
-            <input type="number" class="mono" id="constr" min="0" step="1" inputmode="numeric" value="0">
+            <label for="c25">Imóveis construídos por ele e vendidos em 2025</label>
+            <input type="number" class="mono" id="c25" min="0" step="1" inputmode="numeric" value="0">
+            <p class="hint">Construídos pelo próprio proprietário nos 5 anos anteriores à venda.</p>
+          </div>
+          <div class="field">
+            <label for="c26">Imóveis construídos por ele e vendidos em 2026 até agora</label>
+            <input type="number" class="mono" id="c26" min="0" step="1" inputmode="numeric" value="0">
+            <p class="hint">Construídos pelo próprio proprietário nos 5 anos anteriores à venda.</p>
           </div>
         </div>
       </fieldset>
 
-      <fieldset id="bloco-opc">
-        <legend>Regime regular</legend>
-        <div class="field">
-          <span class="lbl" id="opc-l">O proprietário já optou pelo regime regular de IBS e CBS?</span>
-          <div class="seg" role="radiogroup" aria-labelledby="opc-l">
-            <input type="radio" id="opc-nao" name="opcao" value="nao" checked><label for="opc-nao">Não</label>
-            <input type="radio" id="opc-sim" name="opcao" value="sim"><label for="opc-sim">Sim</label>
-          </div>
-        </div>
-        <details>
-          <summary>Parâmetros da lei</summary>
-          <div class="field">
-            <label for="limite">Limite anual de receita de locação</label>
-            <div class="money"><span>R$</span><input type="number" id="limite" min="0" step="1000" inputmode="numeric" value="240000"></div>
-            <p class="hint">A lei fixa R$ 240.000 e manda corrigir pelo IPCA. Atualize aqui com o valor vigente. O limite do próprio ano é 120% desse valor.</p>
-          </div>
-        </details>
-      </fieldset>
     </form>
 
     <section class="report" id="report" aria-live="polite">
@@ -289,9 +278,9 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       rec26: num('rec26'),
       v25: Math.floor(num('v25')),
       v26: Math.floor(num('v26')),
-      constr: Math.floor(num('constr')),
-      opcao: radio('opcao') === 'sim',
-      limite: num('limite') || 240000
+      c25: Math.floor(num('c25')),
+      c26: Math.floor(num('c26')),
+      limite: LIMITE_LOCACAO
     };
   }
 
@@ -319,12 +308,13 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
     var met1 = d.imoveis > 3 && d.rec25 > L;
     var near1 = !met1 && d.imoveis >= 3 && d.rec25 >= 0.8 * L;
-    var met2 = d.rec26 > L2;
-    var near2 = !met2 && d.rec26 >= 0.8 * L2;
+    // Decreto 12.955/2026, art. 382, § 1º, III: no próprio ano também exige mais de 3 imóveis
+    var met2 = d.imoveis > 3 && d.rec26 > L2;
+    var near2 = !met2 && d.imoveis >= 3 && d.rec26 >= 0.8 * L2;
     var met3 = d.v25 > 3, near3 = !met3 && d.v25 === 3;
     var met4 = d.v26 >= 4, near4 = !met4 && d.v26 === 3;
-    var met5 = d.constr > 1, near5 = !met5 && d.constr === 1;
-    var met6 = d.opcao;
+    var met5 = d.c25 > 1, near5 = !met5 && d.c25 === 1;
+    var met6 = d.c26 >= 2, near6 = !met6 && d.c26 === 1;
     var st = function (m, n) { return m ? 'met' : (n ? 'near' : 'no'); };
 
     res.crit = [
@@ -332,7 +322,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         vals: 'Informado: <b>' + plural(d.imoveis, 'imóvel', 'imóveis') + ' · ' + brl(d.rec25) + '</b><br>Limite: <b>mais de 3 imóveis e mais de ' + brl(L) + '</b>',
         state: st(met1, near1) },
       { name: 'Locação no próprio ano', ref: 'Art. 251, §2º',
-        vals: 'Informado: <b>' + brl(d.rec26) + '</b><br>Limite: <b>acima de ' + brl(L2) + '</b> (120% do limite anual)',
+        vals: 'Informado: <b>' + plural(d.imoveis, 'imóvel', 'imóveis') + ' · ' + brl(d.rec26) + '</b><br>Limite: <b>mais de 3 imóveis e mais de ' + brl(L2) + '</b> (120% do limite anual)',
         state: st(met2, near2) },
       { name: 'Vendas no ano anterior', ref: 'Art. 251, §1º',
         vals: 'Informado: <b>' + plural(d.v25, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 3 imóveis</b> com menos de 5 anos no patrimônio',
@@ -340,17 +330,17 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       { name: 'Vendas no próprio ano', ref: 'Art. 251, §2º',
         vals: 'Informado: <b>' + plural(d.v26, 'imóvel', 'imóveis') + '</b><br>Limite: <b>a partir da 4ª venda</b> no ano',
         state: st(met4, near4) },
-      { name: 'Imóveis construídos e vendidos', ref: 'Art. 251',
-        vals: 'Informado: <b>' + plural(d.constr, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 1</b> nos últimos 5 anos',
+      { name: 'Construídos e vendidos no ano anterior', ref: 'Art. 251, §1º',
+        vals: 'Informado: <b>' + plural(d.c25, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 1 imóvel</b> construído pelo proprietário',
         state: st(met5, near5) },
-      { name: 'Opção pelo regime regular', ref: 'Regime opcional',
-        vals: 'Informado: <b>' + (d.opcao ? 'optou' : 'não optou') + '</b>',
-        state: met6 ? 'met' : 'no' }
+      { name: 'Construídos e vendidos no próprio ano', ref: 'Art. 251, §2º',
+        vals: 'Informado: <b>' + plural(d.c26, 'imóvel', 'imóveis') + '</b><br>Limite: <b>a partir da 2ª venda</b> no ano',
+        state: st(met6, near6) }
     ];
 
     var metCount = res.crit.filter(function (c) { return c.state === 'met'; }).length;
     var nearCount = res.crit.filter(function (c) { return c.state === 'near'; }).length;
-    var any = d.imoveis || d.rec25 || d.rec26 || d.v25 || d.v26 || d.constr || d.opcao;
+    var any = d.imoveis || d.rec25 || d.rec26 || d.v25 || d.v26 || d.c25 || d.c26;
 
     if (!any) {
       res.status = 'empty';
@@ -385,7 +375,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       res.sub = nearCount === 1 ? '1 critério está próximo de ser atingido.' : nearCount + ' critérios estão próximos de serem atingidos.';
       res.effects = [
         'Por enquanto segue apenas com o Imposto de Renda sobre aluguéis e ganhos de capital.',
-        'Se ultrapassar o limite, passa a ser contribuinte. No caso da receita de locação, isso pode ocorrer no próprio ano, acima de ' + brl(L2) + '.'
+        'Se passar a atender aos critérios legais, passa a ser contribuinte. No caso da locação, isso pode ocorrer no próprio ano, com mais de 3 imóveis e receita acima de ' + brl(L2) + '.'
       ];
       res.steps = [
         'Acompanhar a receita de aluguel e o número de imóveis ao longo de 2026.',
@@ -396,10 +386,10 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       res.status = 'free';
       res.tag = 'Não contribuinte';
       res.headline = 'Não se enquadra como contribuinte';
-      res.sub = 'Nenhum dos critérios do art. 251 da LC 214/2025 foi atingido.';
+      res.sub = 'Nenhum dos critérios do art. 251 da LC 214/2025 foi atingido com as operações informadas.';
       res.effects = [
-        'Continua tributado apenas pelo Imposto de Renda, enquanto ficar abaixo dos limites.',
-        'A lei prevê a opção pelo regime regular; vale simular com o contador antes de decidir.'
+        (d.nome || 'O proprietário') + ' não se enquadra como contribuinte regular de IBS e CBS pelas operações de locação e venda informadas e continua com as obrigações relativas ao Imposto de Renda.',
+        'O enquadramento ocorre automaticamente quando a pessoa física passa a atender aos critérios legais de receita e quantidade de imóveis, sem necessidade de opção voluntária.'
       ];
       res.steps = [
         'Guardar este relatório no cadastro do proprietário.',
@@ -410,10 +400,14 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   }
 
   var CHIP = { met: 'Atingido', near: 'Perto', no: 'Não atingido' };
+  // Limite anual de receita de locação (art. 251 da LC 214/2025): R$ 240.000, corrigido pelo IPCA.
+  // Atualize este valor quando houver correção oficial. O limite do próprio ano é 120% dele.
+  var LIMITE_LOCACAO = 240000;
+
   var last = '';
   var current = null;
   // Cole aqui a URL do Web App do Apps Script (termina em /exec)
-  var URL_ENVIO = 'https://script.google.com/macros/s/AKfycbyqN6_0a3SHnXkZUZ7rmipvZHH6AszysbdddmawRAuKCwYI4yZXHoi6S-DcpZ8iwzwwow/exec';
+  var URL_ENVIO = 'https://script.google.com/macros/s/AKfycbwR3co3kWRwCPxZi6VaLl6PefMpv7bQ3w5wNENwwVutScayh-4cQQP_YyM0hcylvlp0Xw/exec';
 
   function render() {
     var d = read();
@@ -422,7 +416,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     var today = new Date().toLocaleDateString('pt-BR');
     var tipoTxt = d.tipo === 'pj' ? 'Empresa ou holding' : 'Pessoa física';
 
-    $('bloco-loc').hidden = $('bloco-ven').hidden = $('bloco-opc').hidden = (d.tipo === 'pj');
+    $('bloco-loc').hidden = $('bloco-ven').hidden = (d.tipo === 'pj');
     $('rdate').textContent = today + ' · GMA Imobiliária';
     $('rowner').innerHTML = '';
     var strong = document.createElement('strong');
@@ -491,8 +485,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   $('f').addEventListener('submit', function (e) { e.preventDefault(); });
 
   $('clear').addEventListener('click', function () {
-    ['nome', 'imoveis', 'rec25', 'rec26', 'v25', 'v26', 'constr'].forEach(function (id) { $(id).value = ''; });
-    $('tipo-pf').checked = true; $('uso-res').checked = true; $('opc-nao').checked = true;
+    ['nome', 'imoveis', 'rec25', 'rec26', 'v25', 'v26', 'c25', 'c26'].forEach(function (id) { $(id).value = ''; });
+    $('tipo-pf').checked = true; $('uso-res').checked = true;
     hideSample(); render(); $('nome').focus();
   });
 
@@ -509,7 +503,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     var payload = {
       nome: d.nome, tipo: d.tipo, uso: d.uso, imoveis: d.imoveis,
       rec25: d.rec25, rec26: d.rec26, v25: d.v25, v26: d.v26,
-      constr: d.constr, opcao: d.opcao, limite: d.limite,
+      c25: d.c25, c26: d.c26, limite: d.limite,
       resultado: r.headline,
       criterios: r.crit.filter(function (c) { return c.state === 'met'; })
                        .map(function (c) { return c.name; }).join('; '),
