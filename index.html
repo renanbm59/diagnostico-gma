@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>GMA - Diagnóstico de Enquadramento</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -139,7 +139,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   <header>
     <p class="eyebrow">GMA Imobiliária · Reforma Tributária</p>
     <h1>Diagnóstico de enquadramento do proprietário</h1>
-    <p class="lead">Responda às perguntas e o relatório ao lado mostra se o proprietário passa a ser contribuinte de IBS e CBS, com base no art. 251 da LC 214/2025.</p>
+    <p class="lead">Responda às perguntas e o relatório ao lado mostra se o proprietário passa a ser contribuinte de IBS e CBS em 2027, com base nas operações de 2026 e no art. 251 da LC 214/2025.</p>
   </header>
 
   <div class="sample" id="sample">
@@ -168,7 +168,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         <legend>Locação</legend>
         <div class="grid">
           <div class="field">
-            <label for="imoveis">Total de imóveis alugados hoje</label>
+            <label for="imoveis">Total de imóveis alugados em 2026</label>
             <input type="number" class="mono" id="imoveis" min="0" step="1" inputmode="numeric" value="4">
           </div>
           <div class="field">
@@ -180,8 +180,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             </div>
           </div>
           <div class="field">
-            <label for="rec25">Receita bruta de aluguéis em 2025</label>
-            <div class="money"><span>R$</span><input type="number" id="rec25" min="0" step="1000" inputmode="numeric" value="210000"></div>
+            <label for="rec26">Receita bruta de aluguéis em 2026</label>
+            <div class="money"><span>R$</span><input type="number" id="rec26" min="0" step="1000" inputmode="numeric" value="210000"></div>
             <p class="hint">Soma de todos os imóveis, antes de descontos.</p>
           </div>
         </div>
@@ -191,22 +191,12 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         <legend>Vendas</legend>
         <div class="grid">
           <div class="field">
-            <label for="v25">Imóveis vendidos em 2025</label>
-            <input type="number" class="mono" id="v25" min="0" step="1" inputmode="numeric" value="0">
-            <p class="hint">Só os que estavam com o proprietário há menos de 5 anos.</p>
-          </div>
-          <div class="field">
-            <label for="v26">Imóveis vendidos em 2026 até agora</label>
+            <label for="v26">Imóveis vendidos em 2026</label>
             <input type="number" class="mono" id="v26" min="0" step="1" inputmode="numeric" value="0">
             <p class="hint">Só os que estavam com o proprietário há menos de 5 anos.</p>
           </div>
           <div class="field">
-            <label for="c25">Imóveis construídos por ele e vendidos em 2025</label>
-            <input type="number" class="mono" id="c25" min="0" step="1" inputmode="numeric" value="0">
-            <p class="hint">Construídos pelo próprio proprietário nos 5 anos anteriores à venda.</p>
-          </div>
-          <div class="field">
-            <label for="c26">Imóveis construídos por ele e vendidos em 2026 até agora</label>
+            <label for="c26">Imóveis construídos por ele e vendidos em 2026</label>
             <input type="number" class="mono" id="c26" min="0" step="1" inputmode="numeric" value="0">
             <p class="hint">Construídos pelo próprio proprietário nos 5 anos anteriores à venda.</p>
           </div>
@@ -254,7 +244,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         <h4>Próximos passos</h4>
         <ul class="plain" id="rsteps"></ul>
       </div>
-      <p class="fine">Triagem informativa com base nas respostas e na LC 214/2025 (arts. 251 a 261). Não substitui a orientação do contador do proprietário.</p>
+      <p class="fine">Triagem informativa com base nas respostas e na LC 214/2025 (arts. 21 e 251 a 261). Não substitui a orientação do contador do proprietário.</p>
       <div class="send">
         <div class="hp" aria-hidden="true">
           <label for="website">Não preencha este campo</label>
@@ -292,10 +282,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       tipo: radio('tipo'),
       uso: radio('uso'),
       imoveis: Math.floor(num('imoveis')),
-      rec25: num('rec25'),
-      v25: Math.floor(num('v25')),
+      rec26: num('rec26'),
       v26: Math.floor(num('v26')),
-      c25: Math.floor(num('c25')),
       c26: Math.floor(num('c26')),
       contNome: $('cont-nome').value.trim(),
       contTel: $('cont-tel').value.trim(),
@@ -308,7 +296,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   var PASSO_SERVICO = 'A GMA oferecerá um serviço adicional de cadastro das notas fiscais de locação em nome do proprietário. Para contratá-lo, será necessário entrar em contato com a GMA e providenciar uma procuração.';
 
   function evaluate(d) {
-    var L = d.limite, L2 = L * 1.2;
+    var L = d.limite;
     var res = { crit: [], effects: [], steps: [] };
 
     if (d.tipo === 'pj') {
@@ -316,7 +304,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       res.tag = 'Contribuinte';
       res.headline = 'Empresa: contribuinte no regime regular';
       res.sub = 'Como regra geral, a empresa que aluga ou vende imóveis fica sujeita ao IBS e à CBS, sem piso de imóveis ou de receita.';
-      res.crit.push({ name: 'Pessoa jurídica', ref: 'Art. 251', vals: 'Informado: <b>empresa ou holding</b> · Limite: <b>não há</b>', state: 'met' });
+      res.crit.push({ name: 'Pessoa jurídica', ref: 'Art. 21 e art. 251', vals: 'Informado: <b>empresa ou holding</b> · Limite: <b>não há</b>', state: 'met' });
       res.effects = [
         'A locação e a venda de imóveis da empresa entram no IBS e na CBS, além dos tributos sobre a renda.'
       ];
@@ -330,36 +318,29 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       return res;
     }
 
-    var met1 = d.imoveis > 3 && d.rec25 > L;
-    var near1 = !met1 && d.imoveis >= 3 && d.rec25 >= 0.8 * L;
-    var met3 = d.v25 > 3, near3 = !met3 && d.v25 === 3;
-    var met4 = d.v26 >= 4, near4 = !met4 && d.v26 === 3;
-    var met5 = d.c25 > 1, near5 = !met5 && d.c25 === 1;
-    var met6 = d.c26 >= 2, near6 = !met6 && d.c26 === 1;
-    res.obs = 'Observação: a legislação também prevê o enquadramento como contribuinte ainda no próprio ano-calendário, caso a receita de locação do ano ultrapasse em 20% o limite anual (ou seja, passe de ' + brl(L2) + '), ou caso sejam excedidos os limites relativos à venda de imóveis ou à cessão de direitos sobre eles.';
+    // Enquadramento em 2027 com base nos dados de 2026 (art. 251, §1º: ano-calendário anterior)
+    var met1 = d.imoveis > 3 && d.rec26 > L;
+    var near1 = !met1 && d.imoveis >= 3 && d.rec26 >= 0.8 * L;
+    var met2 = d.v26 > 3, near2 = !met2 && d.v26 === 3;
+    var met3 = d.c26 > 1, near3 = !met3 && d.c26 === 1;
+    res.obs = 'Observação: a legislação também prevê o enquadramento como contribuinte ainda no próprio ano-calendário, caso a receita de locação do ano ultrapasse em 20% o limite anual, ou caso sejam excedidos os limites relativos à venda de imóveis ou à cessão de direitos sobre eles.';
     var st = function (m, n) { return m ? 'met' : (n ? 'near' : 'no'); };
 
     res.crit = [
-      { name: 'Locação no ano anterior', ref: 'Art. 251, §1º',
-        vals: 'Informado: <b>' + plural(d.imoveis, 'imóvel', 'imóveis') + ' · ' + brl(d.rec25) + '</b><br>Limite: <b>mais de 3 imóveis e mais de ' + brl(L) + '</b>',
+      { name: 'Locação em 2026', ref: 'Art. 251, §1º, I',
+        vals: 'Informado: <b>' + plural(d.imoveis, 'imóvel', 'imóveis') + ' · ' + brl(d.rec26) + '</b><br>Limite: <b>mais de 3 imóveis e mais de ' + brl(L) + '</b> (valor da lei, corrigido pelo IPCA)',
         state: st(met1, near1) },
-      { name: 'Vendas no ano anterior', ref: 'Art. 251, §1º',
-        vals: 'Informado: <b>' + plural(d.v25, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 3 imóveis</b> com menos de 5 anos no patrimônio',
-        state: st(met3, near3) },
-      { name: 'Vendas no próprio ano', ref: 'Art. 251, §2º',
-        vals: 'Informado: <b>' + plural(d.v26, 'imóvel', 'imóveis') + '</b><br>Limite: <b>a partir da 4ª venda</b> no ano',
-        state: st(met4, near4) },
-      { name: 'Construídos e vendidos no ano anterior', ref: 'Art. 251, §1º',
-        vals: 'Informado: <b>' + plural(d.c25, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 1 imóvel</b> construído pelo proprietário',
-        state: st(met5, near5) },
-      { name: 'Construídos e vendidos no próprio ano', ref: 'Art. 251, §2º',
-        vals: 'Informado: <b>' + plural(d.c26, 'imóvel', 'imóveis') + '</b><br>Limite: <b>a partir da 2ª venda</b> no ano',
-        state: st(met6, near6) }
+      { name: 'Vendas em 2026', ref: 'Art. 251, §1º, II',
+        vals: 'Informado: <b>' + plural(d.v26, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 3 imóveis</b> com menos de 5 anos no patrimônio',
+        state: st(met2, near2) },
+      { name: 'Construídos e vendidos em 2026', ref: 'Art. 251, §1º, III',
+        vals: 'Informado: <b>' + plural(d.c26, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 1 imóvel</b> construído pelo proprietário',
+        state: st(met3, near3) }
     ];
 
     var metCount = res.crit.filter(function (c) { return c.state === 'met'; }).length;
     var nearCount = res.crit.filter(function (c) { return c.state === 'near'; }).length;
-    var any = d.imoveis || d.rec25 || d.v25 || d.v26 || d.c25 || d.c26;
+    var any = d.imoveis || d.rec26 || d.v26 || d.c26;
 
     if (!any) {
       res.status = 'empty';
@@ -374,10 +355,10 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     if (metCount > 0) {
       res.status = 'contrib';
       res.tag = 'Contribuinte';
-      res.headline = 'Enquadra-se como contribuinte de IBS e CBS';
-      res.sub = metCount === 1 ? 'Atende a 1 critério do art. 251 da LC 214/2025.' : 'Atende a ' + metCount + ' critérios do art. 251 da LC 214/2025.';
+      res.headline = 'Enquadra-se como contribuinte de IBS e CBS em 2027';
+      res.sub = 'Pelas operações de 2026, atende a ' + (metCount === 1 ? '1 critério' : metCount + ' critérios') + ' do art. 251 da LC 214/2025.';
       res.effects = [
-        'Passa a recolher IBS e CBS sobre aluguéis e vendas de imóveis, além do Imposto de Renda.',
+        'Passa a recolher IBS e CBS sobre ' + [met1 ? 'os aluguéis' : '', (met2 || met3) ? 'as vendas de imóveis' : ''].filter(Boolean).join(' e ') + ', operações em que atingiu o critério, além do Imposto de Renda.',
         'Existem obrigações acessórias, como a emissão de documento fiscal.'
       ];
       res.steps = [
@@ -390,25 +371,25 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     } else if (nearCount > 0) {
       res.status = 'near';
       res.tag = 'Atenção';
-      res.headline = 'Não se enquadra hoje, mas está perto de um limite';
-      res.sub = nearCount === 1 ? '1 critério está próximo de ser atingido.' : nearCount + ' critérios estão próximos de serem atingidos.';
+      res.headline = 'Não se enquadra em 2027, mas está perto de um limite';
+      res.sub = 'Pelas operações de 2026, ' + (nearCount === 1 ? '1 critério está próximo de ser atingido.' : nearCount + ' critérios estão próximos de serem atingidos.');
       res.effects = [
         'Por enquanto segue apenas com o Imposto de Renda sobre aluguéis e ganhos de capital.',
-        'Se passar a atender aos critérios legais, passa a ser contribuinte. No caso da locação, isso pode ocorrer no próprio ano, se a receita de aluguel do ano passar de ' + brl(L2) + '.'
+        'Se passar a atender aos critérios legais, passa a ser contribuinte. No caso da locação, isso pode ocorrer no próprio ano, se a receita de aluguel do ano ultrapassar em 20% o limite anual.'
       ];
       res.steps = [
-        'Acompanhar a receita de aluguel e o número de imóveis ao longo de 2026.',
+        'Acompanhar a receita de aluguel e o número de imóveis ao longo de 2027.',
         'Falar com o contador antes de comprar, vender ou reajustar de modo que cruze o limite.',
         'Refazer este diagnóstico a cada mudança.'
       ];
     } else {
       res.status = 'free';
       res.tag = 'Não contribuinte';
-      res.headline = 'Não se enquadra como contribuinte';
-      res.sub = 'Nenhum dos critérios do art. 251 da LC 214/2025 foi atingido com as operações informadas.';
+      res.headline = 'Não se enquadra como contribuinte em 2027';
+      res.sub = 'Nenhum dos critérios do art. 251 da LC 214/2025 foi atingido com as operações de 2026.';
       res.effects = [
         (d.nome || 'O proprietário') + ' não se enquadra como contribuinte regular de IBS e CBS pelas operações de locação e venda informadas e continua com as obrigações relativas ao Imposto de Renda.',
-        'O enquadramento ocorre automaticamente quando a pessoa física passa a atender aos critérios legais de receita e quantidade de imóveis, sem necessidade de opção voluntária.'
+        'O enquadramento ocorre automaticamente quando a pessoa física passa a atender aos critérios legais de locação ou de venda de imóveis, sem necessidade de opção voluntária.'
       ];
       res.steps = [
         'Refazer o diagnóstico se mudar o número de imóveis, a receita ou as vendas.'
@@ -419,13 +400,13 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
   var CHIP = { met: 'Atingido', near: 'Perto', no: 'Não atingido' };
   // Limite anual de receita de locação (art. 251 da LC 214/2025): R$ 240.000, corrigido pelo IPCA.
-  // Atualize este valor quando houver correção oficial. O limite do próprio ano é 120% dele.
+  // Atualize este valor quando houver correção oficial.
   var LIMITE_LOCACAO = 240000;
 
   var last = '';
   var current = null;
   // Cole aqui a URL do Web App do Apps Script (termina em /exec)
-  var URL_ENVIO = 'https://script.google.com/macros/s/AKfycbwR3co3kWRwCPxZi6VaLl6PefMpv7bQ3w5wNENwwVutScayh-4cQQP_YyM0hcylvlp0Xw/exec';
+  var URL_ENVIO = 'https://script.google.com/macros/s/AKfycbzN3WmJvuf4Ljom5f7abNINeGTJm4MWZLadbq1T4twcZjry2tx6ZF125ELIKbOB4r0bfw/exec';
 
   function render() {
     var d = read();
@@ -491,7 +472,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       'Próximos passos:',
       r.steps.map(function (t) { return '- ' + t; }).join('\n'),
       '',
-      'Triagem informativa com base nas respostas e na LC 214/2025 (arts. 251 a 261). Não substitui a orientação do contador do proprietário.'
+      'Triagem informativa com base nas respostas e na LC 214/2025 (arts. 21 e 251 a 261). Não substitui a orientação do contador do proprietário.'
     ].join('\n');
   }
 
@@ -505,7 +486,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   $('f').addEventListener('submit', function (e) { e.preventDefault(); });
 
   $('clear').addEventListener('click', function () {
-    ['nome', 'imoveis', 'rec25', 'v25', 'v26', 'c25', 'c26', 'cont-nome', 'cont-tel', 'cont-email'].forEach(function (id) { $(id).value = ''; });
+    ['nome', 'imoveis', 'rec26', 'v26', 'c26', 'cont-nome', 'cont-tel', 'cont-email'].forEach(function (id) { $(id).value = ''; });
     $('tipo-pf').checked = true; $('uso-res').checked = true;
     hideSample(); render(); $('nome').focus();
   });
@@ -522,8 +503,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     var d = current.d, r = current.r;
     var payload = {
       nome: d.nome, tipo: d.tipo, uso: d.uso, imoveis: d.imoveis,
-      rec25: d.rec25, rec26: '', v25: d.v25, v26: d.v26,
-      c25: d.c25, c26: d.c26, limite: d.limite,
+      rec25: '', rec26: d.rec26, v25: '', v26: d.v26,
+      c25: '', c26: d.c26, limite: d.limite,
       contador_nome: d.contNome, contador_telefone: d.contTel, contador_email: d.contEmail,
       resultado: r.headline,
       criterios: r.crit.filter(function (c) { return c.state === 'met'; })
