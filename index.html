@@ -55,6 +55,10 @@ body {
 header .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
 header .logo { display: block; height: 30px; width: auto; }
 header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; padding-left: 14px; border-left: 1px solid var(--line); line-height: 30px; }
+@media (max-width: 560px) {
+  header .brand { flex-direction: column; align-items: flex-start; }
+  header .eyebrow { padding-left: 0; border-left: 0; line-height: 1.4; }
+}
 h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
 header p.lead { margin: 0; color: var(--muted); max-width: 62ch; }
 .sample { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
