@@ -52,7 +52,9 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 24px; }
-header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+header .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+header .logo { display: block; height: 30px; width: auto; }
+header .eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; padding-left: 14px; border-left: 1px solid var(--line); line-height: 30px; }
 h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
 header p.lead { margin: 0; color: var(--muted); max-width: 62ch; }
 .sample { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
@@ -137,7 +139,10 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
 <div class="wrap">
   <header>
-    <p class="eyebrow">GMA Imobiliária · Reforma Tributária</p>
+    <div class="brand">
+      <img class="logo" src="gma_tipografia.png" alt="GMA" width="132" height="30">
+      <p class="eyebrow">Imobiliária · Reforma Tributária</p>
+    </div>
     <h1>Diagnóstico de enquadramento do proprietário</h1>
     <p class="lead">Responda às perguntas e o relatório ao lado mostra se o proprietário passa a ser contribuinte de IBS e CBS em 2027, com base nas operações de 2026 e no art. 251 da LC 214/2025.</p>
   </header>
