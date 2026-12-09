@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Diagnóstico de Enquadramento</title>
+<title>GMA - Diagnóstico de Enquadramento</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,7 +68,7 @@ legend { font-family: var(--font-display); font-weight: 600; font-size: 16px; pa
 .field { display: grid; gap: 4px; min-width: 0; align-content: start; }
 .field > label, .field > .lbl { font-weight: 500; font-size: 14px; }
 .hint { font-size: 12.5px; color: var(--muted); margin: 0; }
-input[type=text], input[type=number] {
+input[type=text], input[type=number], input[type=tel], input[type=email] {
   width: 100%; min-width: 0; font: inherit; color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px;
 }
@@ -116,6 +117,8 @@ h4 { font-family: var(--font-display); font-size: 14px; text-transform: uppercas
 .chip.met { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
 .chip.near { color: var(--info); background: var(--info-bg); border-color: var(--info); }
 .chip.no { color: var(--muted); background: transparent; border-color: var(--line); }
+.obs { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 700; }
+.obs[hidden] { display: none; }
 .report ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .fine { font-size: 12.5px; color: var(--muted); margin: 0; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -165,9 +168,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         <legend>Locação</legend>
         <div class="grid">
           <div class="field">
-            <label for="imoveis">Imóveis alugados hoje</label>
+            <label for="imoveis">Total de imóveis alugados hoje</label>
             <input type="number" class="mono" id="imoveis" min="0" step="1" inputmode="numeric" value="4">
-            <p class="hint">Conte todos, inclusive os que outra administradora cuida.</p>
           </div>
           <div class="field">
             <span class="lbl" id="uso-l">Tipo dos imóveis</span>
@@ -181,10 +183,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <label for="rec25">Receita bruta de aluguéis em 2025</label>
             <div class="money"><span>R$</span><input type="number" id="rec25" min="0" step="1000" inputmode="numeric" value="210000"></div>
             <p class="hint">Soma de todos os imóveis, antes de descontos.</p>
-          </div>
-          <div class="field">
-            <label for="rec26">Receita estimada de aluguéis em 2026</label>
-            <div class="money"><span>R$</span><input type="number" id="rec26" min="0" step="1000" inputmode="numeric" value="220000"></div>
           </div>
         </div>
       </fieldset>
@@ -215,6 +213,25 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         </div>
       </fieldset>
 
+      <fieldset id="bloco-cont">
+        <legend>Contador</legend>
+        <p class="hint">Se o proprietário tiver contador, informe o contato.</p>
+        <div class="grid">
+          <div class="field">
+            <label for="cont-nome">Nome do contador</label>
+            <input type="text" id="cont-nome" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="cont-tel">Telefone</label>
+            <input type="tel" id="cont-tel" inputmode="tel" autocomplete="off" placeholder="(00) 00000-0000">
+          </div>
+          <div class="field">
+            <label for="cont-email">E-mail</label>
+            <input type="email" id="cont-email" inputmode="email" autocomplete="off" placeholder="nome@exemplo.com">
+          </div>
+        </div>
+      </fieldset>
+
     </form>
 
     <section class="report" id="report" aria-live="polite">
@@ -227,6 +244,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       <div id="rcrit-wrap">
         <h4>Critérios verificados</h4>
         <ul class="crit" id="rcrit"></ul>
+        <p class="obs" id="robs"></p>
       </div>
       <div>
         <h4>O que isso significa</h4>
@@ -275,14 +293,19 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       uso: radio('uso'),
       imoveis: Math.floor(num('imoveis')),
       rec25: num('rec25'),
-      rec26: num('rec26'),
       v25: Math.floor(num('v25')),
       v26: Math.floor(num('v26')),
       c25: Math.floor(num('c25')),
       c26: Math.floor(num('c26')),
+      contNome: $('cont-nome').value.trim(),
+      contTel: $('cont-tel').value.trim(),
+      contEmail: $('cont-email').value.trim(),
       limite: LIMITE_LOCACAO
     };
   }
+
+  var PASSO_RESP = 'O cumprimento das obrigações fiscais e tributárias perante os órgãos competentes é de responsabilidade do próprio contribuinte, sem prejuízo dos serviços de administração imobiliária contratados com a GMA.';
+  var PASSO_SERVICO = 'A GMA oferecerá um serviço adicional de cadastro das notas fiscais de locação em nome do proprietário. Para contratá-lo, será necessário entrar em contato com a GMA e providenciar uma procuração.';
 
   function evaluate(d) {
     var L = d.limite, L2 = L * 1.2;
@@ -295,35 +318,31 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       res.sub = 'Como regra geral, a empresa que aluga ou vende imóveis fica sujeita ao IBS e à CBS, sem piso de imóveis ou de receita.';
       res.crit.push({ name: 'Pessoa jurídica', ref: 'Art. 251', vals: 'Informado: <b>empresa ou holding</b> · Limite: <b>não há</b>', state: 'met' });
       res.effects = [
-        'A locação e a venda de imóveis da empresa entram no IBS e na CBS, além dos tributos sobre a renda.',
-        'A locação tem redução de 70% nas alíquotas; na locação residencial há ainda redutor social de R$ 600 por mês por imóvel.',
-        'Em 2026 as alíquotas são de teste: 0,1% de IBS e 0,9% de CBS.'
+        'A locação e a venda de imóveis da empresa entram no IBS e na CBS, além dos tributos sobre a renda.'
       ];
       res.steps = [
         'Confirmar com o contador o regime da empresa e como a receita de aluguel entra no cálculo.',
-        'Avisar a GMA para ajustar contratos, repasses e documentos fiscais.'
+        'Solicitar ao contador as adequações cadastrais necessárias, a apuração dos tributos, a emissão das notas fiscais de locação e a emissão das guias de IBS e CBS.',
+        'Avisar a GMA para ajustar contratos, repasses e documentos fiscais.',
+        PASSO_RESP,
+        PASSO_SERVICO
       ];
       return res;
     }
 
     var met1 = d.imoveis > 3 && d.rec25 > L;
     var near1 = !met1 && d.imoveis >= 3 && d.rec25 >= 0.8 * L;
-    // Decreto 12.955/2026, art. 382, § 1º, III: no próprio ano também exige mais de 3 imóveis
-    var met2 = d.imoveis > 3 && d.rec26 > L2;
-    var near2 = !met2 && d.imoveis >= 3 && d.rec26 >= 0.8 * L2;
     var met3 = d.v25 > 3, near3 = !met3 && d.v25 === 3;
     var met4 = d.v26 >= 4, near4 = !met4 && d.v26 === 3;
     var met5 = d.c25 > 1, near5 = !met5 && d.c25 === 1;
     var met6 = d.c26 >= 2, near6 = !met6 && d.c26 === 1;
+    res.obs = 'Observação: a legislação também prevê o enquadramento como contribuinte ainda no próprio ano-calendário, caso a receita de locação do ano ultrapasse em 20% o limite anual (ou seja, passe de ' + brl(L2) + '), ou caso sejam excedidos os limites relativos à venda de imóveis ou à cessão de direitos sobre eles.';
     var st = function (m, n) { return m ? 'met' : (n ? 'near' : 'no'); };
 
     res.crit = [
       { name: 'Locação no ano anterior', ref: 'Art. 251, §1º',
         vals: 'Informado: <b>' + plural(d.imoveis, 'imóvel', 'imóveis') + ' · ' + brl(d.rec25) + '</b><br>Limite: <b>mais de 3 imóveis e mais de ' + brl(L) + '</b>',
         state: st(met1, near1) },
-      { name: 'Locação no próprio ano', ref: 'Art. 251, §2º',
-        vals: 'Informado: <b>' + plural(d.imoveis, 'imóvel', 'imóveis') + ' · ' + brl(d.rec26) + '</b><br>Limite: <b>mais de 3 imóveis e mais de ' + brl(L2) + '</b> (120% do limite anual)',
-        state: st(met2, near2) },
       { name: 'Vendas no ano anterior', ref: 'Art. 251, §1º',
         vals: 'Informado: <b>' + plural(d.v25, 'imóvel', 'imóveis') + '</b><br>Limite: <b>mais de 3 imóveis</b> com menos de 5 anos no patrimônio',
         state: st(met3, near3) },
@@ -340,7 +359,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
     var metCount = res.crit.filter(function (c) { return c.state === 'met'; }).length;
     var nearCount = res.crit.filter(function (c) { return c.state === 'near'; }).length;
-    var any = d.imoveis || d.rec25 || d.rec26 || d.v25 || d.v26 || d.c25 || d.c26;
+    var any = d.imoveis || d.rec25 || d.v25 || d.v26 || d.c25 || d.c26;
 
     if (!any) {
       res.status = 'empty';
@@ -359,14 +378,14 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       res.sub = metCount === 1 ? 'Atende a 1 critério do art. 251 da LC 214/2025.' : 'Atende a ' + metCount + ' critérios do art. 251 da LC 214/2025.';
       res.effects = [
         'Passa a recolher IBS e CBS sobre aluguéis e vendas de imóveis, além do Imposto de Renda.',
-        'A locação tem redução de 70% nas alíquotas' + (d.uso === 'com' ? '. O redutor social de R$ 600 vale só para locação residencial.' : '; na locação residencial há ainda redutor social de R$ 600 por mês por imóvel.'),
-        'Em 2026 as alíquotas são de teste: 0,1% de IBS e 0,9% de CBS.',
-        'Pode haver obrigações acessórias, como emissão de documento fiscal. Confirmar com o contador.'
+        'Existem obrigações acessórias, como a emissão de documento fiscal.'
       ];
       res.steps = [
-        'Enviar este relatório ao contador do proprietário.',
+        'Diante das novas regras, solicitar ao contador as providências necessárias: os cadastros exigidos (para pessoa física, o CNPJ técnico), a apuração dos tributos, a emissão das notas fiscais como locador e a emissão das guias de IBS e CBS.',
         'Avisar a GMA para ajustar contratos, repasses e documentos fiscais.',
-        'Conferir o limite vigente, corrigido mensalmente pelo IPCA.'
+        'Conferir o limite vigente, corrigido mensalmente pelo IPCA.',
+        PASSO_RESP,
+        PASSO_SERVICO
       ];
     } else if (nearCount > 0) {
       res.status = 'near';
@@ -375,7 +394,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       res.sub = nearCount === 1 ? '1 critério está próximo de ser atingido.' : nearCount + ' critérios estão próximos de serem atingidos.';
       res.effects = [
         'Por enquanto segue apenas com o Imposto de Renda sobre aluguéis e ganhos de capital.',
-        'Se passar a atender aos critérios legais, passa a ser contribuinte. No caso da locação, isso pode ocorrer no próprio ano, com mais de 3 imóveis e receita acima de ' + brl(L2) + '.'
+        'Se passar a atender aos critérios legais, passa a ser contribuinte. No caso da locação, isso pode ocorrer no próprio ano, se a receita de aluguel do ano passar de ' + brl(L2) + '.'
       ];
       res.steps = [
         'Acompanhar a receita de aluguel e o número de imóveis ao longo de 2026.',
@@ -392,7 +411,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         'O enquadramento ocorre automaticamente quando a pessoa física passa a atender aos critérios legais de receita e quantidade de imóveis, sem necessidade de opção voluntária.'
       ];
       res.steps = [
-        'Guardar este relatório no cadastro do proprietário.',
         'Refazer o diagnóstico se mudar o número de imóveis, a receita ou as vendas.'
       ];
     }
@@ -416,7 +434,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     var today = new Date().toLocaleDateString('pt-BR');
     var tipoTxt = d.tipo === 'pj' ? 'Empresa ou holding' : 'Pessoa física';
 
-    $('bloco-loc').hidden = $('bloco-ven').hidden = (d.tipo === 'pj');
     $('rdate').textContent = today + ' · GMA Imobiliária';
     $('rowner').innerHTML = '';
     var strong = document.createElement('strong');
@@ -444,6 +461,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       li.appendChild(nm); li.appendChild(vals); li.appendChild(chip);
       ul.appendChild(li);
     });
+    $('robs').textContent = r.obs || '';
+    $('robs').hidden = !r.obs;
     $('rcrit-wrap').hidden = r.status === 'empty';
 
     var fill = function (id, items) {
@@ -456,15 +475,16 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     var plainCrit = r.crit.map(function (c) {
       return '- ' + c.name + ' (' + c.ref + '): ' + CHIP[c.state] + ' | ' + c.vals.replace(/<br>/g, ' | ').replace(/<[^>]+>/g, '');
     }).join('\n');
+    var contTxt = [d.contNome, d.contTel, d.contEmail].filter(Boolean).join(' · ');
     last = [
       'RELATÓRIO DE ENQUADRAMENTO - REFORMA TRIBUTÁRIA',
       'GMA Imobiliária · ' + today,
       '',
-      'Proprietário: ' + (d.nome || 'Nome não informado') + ' (' + tipoTxt + ')',
+      'Proprietário: ' + (d.nome || 'Nome não informado') + ' (' + tipoTxt + ')' + (contTxt ? '\nContador: ' + contTxt : ''),
       'Resultado: ' + r.headline,
       r.sub,
       '',
-      r.status === 'empty' ? '' : 'Critérios verificados:\n' + plainCrit + '\n',
+      r.status === 'empty' ? '' : 'Critérios verificados:\n' + plainCrit + '\n' + (r.obs ? '\n' + r.obs + '\n' : ''),
       'O que isso significa:',
       r.effects.map(function (t) { return '- ' + t; }).join('\n'),
       '',
@@ -485,7 +505,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   $('f').addEventListener('submit', function (e) { e.preventDefault(); });
 
   $('clear').addEventListener('click', function () {
-    ['nome', 'imoveis', 'rec25', 'rec26', 'v25', 'v26', 'c25', 'c26'].forEach(function (id) { $(id).value = ''; });
+    ['nome', 'imoveis', 'rec25', 'v25', 'v26', 'c25', 'c26', 'cont-nome', 'cont-tel', 'cont-email'].forEach(function (id) { $(id).value = ''; });
     $('tipo-pf').checked = true; $('uso-res').checked = true;
     hideSample(); render(); $('nome').focus();
   });
@@ -502,8 +522,9 @@ button:disabled { opacity: .6; cursor: not-allowed; }
     var d = current.d, r = current.r;
     var payload = {
       nome: d.nome, tipo: d.tipo, uso: d.uso, imoveis: d.imoveis,
-      rec25: d.rec25, rec26: d.rec26, v25: d.v25, v26: d.v26,
+      rec25: d.rec25, rec26: '', v25: d.v25, v26: d.v26,
       c25: d.c25, c26: d.c26, limite: d.limite,
+      contador_nome: d.contNome, contador_telefone: d.contTel, contador_email: d.contEmail,
       resultado: r.headline,
       criterios: r.crit.filter(function (c) { return c.state === 'met'; })
                        .map(function (c) { return c.name; }).join('; '),
